@@ -82,7 +82,11 @@
     </div>
   </header>
 
-  <main id="main-content">
+  <main id="main-content" class="page-flow">
+    <div class="film-reel-track" id="film-reel-track" aria-hidden="true">
+      <div class="film-reel-ribbon" id="film-reel-ribbon"></div>
+    </div>
+
     <section class="hero" aria-labelledby="hero-heading">
       <div class="container hero-grid">
         <div class="hero-content">
@@ -99,20 +103,19 @@
           <div class="hero-frame">
             <img
               src="./images/hero.webp"
-              alt="Illustrated storybook frame placeholder for Tree Studio animated promo video still"
+              alt="Tree Studio smartphone play screen surrounded by greenery, sun, and five illustrated creators"
               width="800"
               height="1000"
               fetchpriority="high"
               decoding="async"
             >
           </div>
-          <figcaption class="placeholder-note">[HERO IMAGE: a still frame from my videos, in a rounded 4:5 frame]</figcaption>
         </figure>
       </div>
     </section>
 
-    <section class="section section-sage reveal" id="services" aria-labelledby="services-heading">
-      <div class="container">
+    <section class="section section-sage" id="services" aria-labelledby="services-heading">
+      <div class="container reveal">
         <div class="section-header">
           <p class="eyebrow">SERVICES</p>
           <h2 id="services-heading">Two ways we tell your story.</h2>
@@ -183,8 +186,8 @@
       </div>
     </section>
 
-    <section class="section reveal" id="work" aria-labelledby="work-heading">
-      <div class="container">
+    <section class="section" id="work" aria-labelledby="work-heading">
+      <div class="container reveal">
         <div class="work-header">
           <div>
             <p class="eyebrow">OUR WORK</p>
@@ -206,8 +209,8 @@
       </div>
     </section>
 
-    <section class="section section-sage reveal" id="process" aria-labelledby="process-heading">
-      <div class="container">
+    <section class="section section-sage" id="process" aria-labelledby="process-heading">
+      <div class="container reveal">
         <div class="section-header">
           <p class="eyebrow">PROCESS</p>
           <h2 id="process-heading">From idea to finished video.</h2>
@@ -238,8 +241,8 @@
       </div>
     </section>
 
-    <section class="section reveal" id="about" aria-labelledby="about-heading">
-      <div class="container about-grid">
+    <section class="section" id="about" aria-labelledby="about-heading">
+      <div class="container about-grid reveal">
         <div class="about-content">
           <p class="eyebrow">ABOUT</p>
           <h2 id="about-heading">Small studio. Big imagination.</h2>
@@ -265,8 +268,8 @@
       </div>
     </section>
 
-    <section class="section section-sage reveal" id="pricing" aria-labelledby="pricing-heading">
-      <div class="container pricing-layout">
+    <section class="section section-sage" id="pricing" aria-labelledby="pricing-heading">
+      <div class="container pricing-layout reveal">
         <div class="pricing-card">
           <h2 id="pricing-heading">Every story is different.</h2>
           <p>Tell us what you need and get a quote.</p>
@@ -348,8 +351,8 @@
       </div>
     </section>
 
-    <section class="section reveal" id="contact" aria-labelledby="contact-heading">
-      <div class="container contact-wrap">
+    <section class="section" id="contact" aria-labelledby="contact-heading">
+      <div class="container contact-wrap reveal">
         <div class="contact-intro">
           <p class="eyebrow">CONTACT</p>
           <h2 id="contact-heading">Let’s grow your story.</h2>

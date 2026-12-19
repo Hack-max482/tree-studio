@@ -423,3 +423,224 @@ if (!prefersReducedMotion && "IntersectionObserver" in window && revealSections.
     }
   }
 }
+
+// 9. Continuous full-page scroll-driven film reel emerging from Hero down to Contact
+const mainContentEl = document.getElementById("main-content");
+const reelRibbon = document.getElementById("film-reel-ribbon");
+const heroFrameEl = document.querySelector(".hero-frame");
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+let lastReelWidth = 0;
+let lastReelHeight = 0;
+
+function createSvgEl(tag, attrs) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    el.setAttribute(k, String(v));
+  }
+  return el;
+}
+
+function buildFilmReel() {
+  if (!mainContentEl || !reelRibbon || !heroFrameEl) return;
+
+  const w = mainContentEl.clientWidth;
+  const h = mainContentEl.scrollHeight;
+  if (w <= 0 || h <= 0) return;
+
+  const mainRect = mainContentEl.getBoundingClientRect();
+  const heroRect = heroFrameEl.getBoundingClientRect();
+
+  // Anchor at the exact bottom center where the film strip exits hero.webp
+  const startX = heroRect.left - mainRect.left + heroRect.width * 0.5025;
+  const startY = Math.max(0, heroRect.bottom - mainRect.top - 2);
+  const endY = h + 16;
+
+  if (Math.abs(w - lastReelWidth) < 4 && Math.abs(h - lastReelHeight) < 16) {
+    return;
+  }
+  lastReelWidth = w;
+  lastReelHeight = h;
+
+  const isDesktop = w >= 900;
+  const stripWidth = isDesktop ? 44 : 30;
+  const innerWidth = isDesktop ? 26 : 18;
+  const perfWidth = isDesktop ? 36 : 25;
+
+  // Build smooth winding cubic-bezier S-curve from Hero phone down to Contact
+  const leftAnchor = isDesktop ? Math.max(84, w * 0.14) : Math.max(38, w * 0.16);
+  const rightAnchor = isDesktop ? Math.min(w - 84, w * 0.86) : Math.min(w - 38, w * 0.84);
+  const midX = w * 0.5;
+  const segH = isDesktop ? 360 : 320;
+
+  let d = `M ${startX.toFixed(1)} ${startY.toFixed(1)}`;
+  let curX = startX;
+  let curY = startY;
+
+  // First gentle transition curve from bottom of hero phone
+  const firstDrop = Math.min(180, (endY - curY) * 0.25);
+  const firstTargetX = isDesktop ? rightAnchor : midX + (w * 0.22);
+  d += ` C ${curX.toFixed(1)} ${(curY + firstDrop * 0.65).toFixed(1)}, ${firstTargetX.toFixed(1)} ${(curY + firstDrop * 0.35).toFixed(1)}, ${firstTargetX.toFixed(1)} ${(curY + firstDrop).toFixed(1)}`;
+  curX = firstTargetX;
+  curY += firstDrop;
+
+  let goLeft = true;
+  while (curY < endY) {
+    const nextY = Math.min(endY, curY + segH);
+    const span = nextY - curY;
+    const targetX = nextY >= endY ? midX : goLeft ? leftAnchor : rightAnchor;
+    const c1y = curY + span * 0.45;
+    const c2y = curY + span * 0.55;
+    d += ` C ${curX.toFixed(1)} ${c1y.toFixed(1)}, ${targetX.toFixed(1)} ${c2y.toFixed(1)}, ${targetX.toFixed(1)} ${nextY.toFixed(1)}`;
+    curX = targetX;
+    curY = nextY;
+    goLeft = !goLeft;
+  }
+
+  const svg = createSvgEl("svg", {
+    class: "film-reel-svg",
+    viewBox: `0 0 ${w} ${h}`,
+    width: w,
+    height: h,
+    preserveAspectRatio: "none",
+  });
+
+  // Reusable illustrated frame symbols matching the reference video (storyboard -> color scenes)
+  const defs = createSvgEl("defs", {});
+  const cellW = isDesktop ? 24 : 16;
+  const cellH = isDesktop ? 32 : 22;
+
+  const symSketch = createSvgEl("symbol", { id: "reel-sketch", viewBox: "0 0 24 32" });
+  symSketch.append(
+    createSvgEl("rect", { x: 0, y: 0, width: 24, height: 32, rx: 2, fill: "#FFF8EC" }),
+    createSvgEl("path", { d: "M2 23 Q9 18 15 21 T22 19", fill: "none", stroke: "#55645A", "stroke-width": 1.6 }),
+    createSvgEl("circle", { cx: 17, cy: 9, r: 3.5, fill: "none", stroke: "#1F4D36", "stroke-width": 1.4 }),
+    createSvgEl("path", { d: "M6 20 L6 12 Q8 10 10 12 L10 20", fill: "none", stroke: "#1E2A22", "stroke-width": 1.4 })
+  );
+
+  const symLandscape = createSvgEl("symbol", { id: "reel-scene", viewBox: "0 0 24 32" });
+  symLandscape.append(
+    createSvgEl("rect", { x: 0, y: 0, width: 24, height: 32, rx: 2, fill: "#EEF4E6" }),
+    createSvgEl("circle", { cx: 17, cy: 9, r: 4.5, fill: "#F2A31B" }),
+    createSvgEl("path", { d: "M0 20 Q8 15 16 19 T24 17 L24 32 L0 32 Z", fill: "#9AC092" }),
+    createSvgEl("path", { d: "M0 24 Q10 21 18 24 T24 23 L24 32 L0 32 Z", fill: "#1F4D36" })
+  );
+
+  const symMusic = createSvgEl("symbol", { id: "reel-music", viewBox: "0 0 24 32" });
+  symMusic.append(
+    createSvgEl("rect", { x: 0, y: 0, width: 24, height: 32, rx: 2, fill: "#1F4D36" }),
+    createSvgEl("circle", { cx: 12, cy: 12, r: 5.5, fill: "#FFF8EC", opacity: 0.9 }),
+    createSvgEl("path", { d: "M0 23 Q12 18 24 23 L24 32 L0 32 Z", fill: "#143323" }),
+    createSvgEl("circle", { cx: 16, cy: 19, r: 2.2, fill: "#F2A31B" })
+  );
+
+  defs.append(symSketch, symLandscape, symMusic);
+  svg.appendChild(defs);
+
+  // Film strip body + sprockets + inner dark track
+  const outerRibbon = createSvgEl("path", {
+    d,
+    fill: "none",
+    stroke: "#1E2A22",
+    "stroke-width": stripWidth,
+    "stroke-linejoin": "round",
+  });
+  const perfs = createSvgEl("path", {
+    d,
+    class: "film-reel-perfs",
+    fill: "none",
+    stroke: "#FFF8EC",
+    "stroke-width": perfWidth,
+    "stroke-dasharray": "4 8",
+    "stroke-linejoin": "round",
+  });
+  const innerTrack = createSvgEl("path", {
+    d,
+    fill: "none",
+    stroke: "#1F4D36",
+    "stroke-width": innerWidth,
+    "stroke-linejoin": "round",
+  });
+
+  svg.append(outerRibbon, perfs, innerTrack);
+
+  // Place rotated miniature illustrated cells along the exact curve tangent
+  const framesGroup = createSvgEl("g", { class: "film-reel-frames" });
+  const totalLen = outerRibbon.getTotalLength();
+  const spacing = isDesktop ? 44 : 32;
+  const step = spacing;
+
+  for (let dist = 24; dist < totalLen - 20; dist += step) {
+    const p1 = outerRibbon.getPointAtLength(Math.max(0, dist - 2));
+    const p2 = outerRibbon.getPointAtLength(Math.min(totalLen, dist + 2));
+    const angle = (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI - 90;
+    const progress = dist / totalLen;
+
+    let symId = "#reel-sketch";
+    if (progress > 0.25 && progress <= 0.65) {
+      symId = Math.floor(dist / step) % 2 === 0 ? "#reel-scene" : "#reel-sketch";
+    } else if (progress > 0.65) {
+      symId = Math.floor(dist / step) % 3 === 0 ? "#reel-music" : "#reel-scene";
+    }
+
+    const useEl = createSvgEl("use", {
+      href: symId,
+      x: (-cellW / 2).toFixed(1),
+      y: (-cellH / 2).toFixed(1),
+      width: cellW,
+      height: cellH,
+      transform: `translate(${p1.x.toFixed(1)} ${p1.y.toFixed(1)}) rotate(${angle.toFixed(1)})`,
+    });
+    framesGroup.appendChild(useEl);
+  }
+
+  svg.appendChild(framesGroup);
+  reelRibbon.replaceChildren(svg);
+
+  // Set starting unroll threshold so the hero-to-services reel start is visible at y=0
+  const vh = window.innerHeight || document.documentElement.clientHeight;
+  const initialStart = Math.min(0.38, Math.max(0.16, (vh * 0.96) / h));
+  reelRibbon.style.setProperty("--reel-start", `${(initialStart * 100).toFixed(1)}%`);
+}
+
+buildFilmReel();
+
+if (mainContentEl && "ResizeObserver" in window) {
+  let resizeTimer = null;
+  const reelObserver = new ResizeObserver(() => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(buildFilmReel, 80);
+  });
+  reelObserver.observe(mainContentEl);
+}
+
+// Fallback scroll sync for browsers without native CSS scroll-driven animations
+const supportsScrollTimeline =
+  typeof CSS !== "undefined" &&
+  CSS.supports?.("(animation-timeline: scroll()) and (animation-range: 0% 100%)");
+
+if (reelRibbon && !prefersReducedMotion && !supportsScrollTimeline) {
+  let ticking = false;
+  const syncReelScroll = () => {
+    ticking = false;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    reelRibbon.style.setProperty("--reel-progress", progress.toFixed(4));
+    const perfsPath = reelRibbon.querySelector(".film-reel-perfs");
+    if (perfsPath) {
+      perfsPath.style.strokeDashoffset = String((-progress * 180).toFixed(1));
+    }
+  };
+  syncReelScroll();
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(syncReelScroll);
+      }
+    },
+    { passive: true }
+  );
+}
+
