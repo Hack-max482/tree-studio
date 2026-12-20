@@ -159,24 +159,6 @@ section[id] {
   text-transform: uppercase;
 }
 
-/* Placeholder markings */
-.placeholder-inline {
-  display: inline-block;
-  padding: 0.1em 0.45em;
-  border: 1px dashed rgba(31, 77, 54, 0.35);
-  border-radius: 6px;
-  background-color: rgba(242, 163, 27, 0.14);
-  color: var(--color-text);
-  font-weight: 500;
-}
-
-.placeholder-note {
-  margin-block-start: 0.75rem;
-  color: var(--color-muted);
-  font-size: 0.875rem;
-  text-align: center;
-}
-
 /* Buttons */
 .btn {
   display: inline-flex;

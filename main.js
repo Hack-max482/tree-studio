@@ -364,23 +364,7 @@ for (const button of faqButtons) {
   });
 }
 
-// 6. Placeholder link guard for relative [INSTAGRAM URL] until real link is added
-const instagramLink = document.getElementById("instagram-link");
-const contactStatus = document.getElementById("contact-status");
-if (instagramLink) {
-  instagramLink.addEventListener("click", (event) => {
-    const rawHref = instagramLink.getAttribute("href") || "";
-    if (rawHref.includes("[INSTAGRAM URL]")) {
-      event.preventDefault();
-      if (contactStatus) {
-        contactStatus.hidden = false;
-        contactStatus.textContent = "Instagram link coming soon ([INSTAGRAM URL] placeholder).";
-      }
-    }
-  });
-}
-
-// 7. Footer current year
+// 6. Footer current year
 const yearEl = document.getElementById("current-year");
 if (yearEl) {
   yearEl.textContent = String(new Date().getFullYear());

@@ -11,7 +11,7 @@ export const projects = [
     category: "music",
     length: "0:29",
     thumbnail: "/images/song.webp",
-    youtube: "[YOUTUBE LINK]",
+    youtube: "",
     instagram: "https://www.instagram.com/reel/Dg7pbnzBBgx/",
   },
 ];
